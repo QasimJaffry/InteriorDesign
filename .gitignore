@@ -71,3 +71,7 @@ vendor/bundle/
 
 # Optional local tooling
 .vercel
+
+# Local export output
+web-dist/
+dist-check/
