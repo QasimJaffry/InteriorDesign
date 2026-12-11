@@ -1,150 +1,45 @@
 # Interio
 
-Scan a room, detect furniture **on-device**, and place true-scale pieces in **AR** before you buy.
+Take a photo of your room, the app works out what furniture is in it on the phone itself, and then you can drop 3D pieces into the room in AR to see how they'd look before buying.
 
-Started as a university FYP; still iterated as a React Native / Expo app. GitHub repo: `InteriorDesign`.
+This started as my university final year project. I rebuilt it in 2026 with Expo and kept going. It's not on the stores.
 
----
+## What it does
 
-## Features
+- Scan: one photo goes through Google's ML Kit object detection on the device. Nothing is uploaded to classify it
+- After the scan you get layout tips and catalogue pieces that match what it found
+- AR: place GLB furniture models with ViroReact, then drag to move, pinch to resize and twist to rotate
+- Save favourites to Firestore, with a local copy so they still show offline
+- Works without Firebase too: it falls back to a local guest user and keeps everything on the phone
 
-- **On-device furniture scan** — ML Kit object detection on a single photo (no server round-trip for classification)
-- **AR placement** — true-scale GLB models via ViroReact; drag, pinch, twist
-- **Catalogue** — browse / search with category filter from the last scan
-- **Saved items** — favourites in Firestore; local cache when offline
-- **Auth** — email/password via Firebase Auth
-- **Offline** — scan results and saves via AsyncStorage + file system
+## Stack
 
----
+Expo SDK 53 with Expo Router, React Native 0.79 and TypeScript. Zustand for state. Firebase Auth and Firestore. `@infinitered/react-native-mlkit-object-detection` for the scan, `@reactvision/react-viro` for AR, `expo-camera`, and AsyncStorage plus `expo-file-system` for offline data. The New Architecture is on because ViroReact needs it.
 
-## Tech Stack
+## Run it
 
-| Layer | Technology |
-|---|---|
-| Framework | Expo **SDK 53** · Expo Router · React Native **0.79** · TypeScript |
-| State | Zustand |
-| Backend | Firebase Auth · Firestore |
-| On-device ML | `@infinitered/react-native-mlkit-object-detection` (ML Kit) |
-| AR | `@reactvision/react-viro` (ViroReact) |
-| Camera | `expo-camera` |
-| Offline | AsyncStorage · `expo-file-system` |
-
----
-
-## Project Structure
-
-```
-app/
-  (auth)/           # Login, signup, forgot password screens
-  (tabs)/           # Home, Camera, AR, Saved, Profile tabs
-  post-scan.tsx     # Scan results — layout tips + suggested catalogue pieces
-
-components/
-  ar/               # ViroReact AR scene and interactive furniture placement
-  camera/           # Camera viewfinder and ML Kit scan trigger
-
-contexts/           # AuthProvider, FurnitureProvider
-hooks/              # useScanResult, useFavourites, useFurniture, …
-lib/                # Firebase initialisation, ML label mapping, local storage
-store/              # Zustand store (scan filter, saved IDs)
-constants/          # Room suggestion copy per furniture category
-types/              # Shared TypeScript models
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- Xcode (iOS) or Android Studio (Android)
-- A **physical device** — ML Kit and AR do not work in simulators or Expo Go
-
-### 1. Install dependencies
+You need a real phone. ML Kit and AR don't work in a simulator or in Expo Go.
 
 ```bash
 npm install
+cp .env.example .env    # your Firebase web config
+npx expo run:ios        # or npx expo run:android
 ```
 
-### 2. Configure environment variables
+Use `expo run:*`, not `expo start`, because ViroReact and ML Kit need a native build. After changing native config, run `npx expo prebuild --clean`.
 
-Copy `.env.example` to `.env` and fill in your Firebase project values:
+In Firebase, turn on email/password auth and Firestore, then deploy the rules with `firebase deploy --only firestore:rules`.
 
-```bash
-cp .env.example .env
-```
+The web build runs too, but the camera and AR screens just show placeholders there.
 
-| Variable | Where to find it |
-|---|---|
-| `FIREBASE_API_KEY` | Firebase Console → Project settings → Your apps → Web API key |
-| `FIREBASE_AUTH_DOMAIN` | `your-project.firebaseapp.com` |
-| `FIREBASE_PROJECT_ID` | Project ID |
-| `FIREBASE_STORAGE_BUCKET` | `your-project.appspot.com` |
-| `FIREBASE_MESSAGING_SENDER_ID` | Sender ID |
-| `FIREBASE_APP_ID` | App ID |
+## Where things are
 
-These are injected at build time via `app.config.ts` into `expo-constants`.
+- `app/(tabs)`: home, camera, AR, saved and profile
+- `app/post-scan.tsx`: results after a scan
+- `components/ar/InteractiveAR.tsx`: the AR scene and gestures
+- `lib/mlLabelMap.ts`: maps ML Kit labels to furniture types. Add to it to support more kinds of furniture
 
-### 3. Firebase project setup
+## Not done yet
 
-1. Create a project at [console.firebase.google.com](https://console.firebase.google.com)
-2. Enable **Authentication → Email/Password**
-3. Enable **Firestore Database**
-4. Deploy security rules: `firebase deploy --only firestore:rules`
-
-### Firestore schema
-
-```
-furniture/{id}
-  name, type, imageUrl, modelUrl (GLB URL), price, description
-
-users/{uid}/scanResult/latest
-  detectedType, confidence, scannedAt
-
-users/{uid}/favourites/{furnitureId}
-  furnitureId, savedAt
-```
-
-### 4. Run
-
-```bash
-npx expo run:ios      # iOS
-npx expo run:android  # Android
-```
-
-> Use `expo run:*` not `expo start` — ViroReact and ML Kit require a native development build.
-
-After changing native config or adding plugins:
-
-```bash
-npx expo prebuild --clean
-```
-
----
-
-## Permissions
-
-| Permission | Reason |
-|---|---|
-| Camera | Furniture scanning and AR |
-| Microphone | Required by the AR framework |
-
----
-
-## Scripts
-
-| Command | Description |
-|---|---|
-| `npm run ios` | Build and run on iOS |
-| `npm run android` | Build and run on Android |
-| `npm run web` | Start web build (camera/AR show placeholders) |
-| `npm test` | Run Jest tests |
-
----
-
-## Notes
-
-- **New Architecture** is enabled (`newArchEnabled: true`) — required by ViroReact.
-- **Web**: Firebase, auth, and the catalogue work fully. Camera scanning and AR display placeholder screens.
-- ML Kit label-to-category mapping lives in `lib/mlLabelMap.ts` — extend it to support additional furniture types.
+- Models load at a fixed starting size, not real-world dimensions, so you size them by hand
+- Only one small test file and no CI
