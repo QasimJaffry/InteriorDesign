@@ -19,10 +19,8 @@ export function useUserProfile() {
       return;
     }
     if (!isFirebaseConfigured()) {
-      setProfile({
-        name: "Qasim Hassan",
-        email: "qhassan1214@gmail.com",
-      });
+      // No Firebase: the local guest has no account, so there is no profile to load.
+      setProfile(null);
       setLoading(false);
       setError(null);
       return;

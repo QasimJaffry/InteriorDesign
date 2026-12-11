@@ -10,6 +10,8 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Feather from "@expo/vector-icons/Feather";
+import { router } from "expo-router";
 
 import { SearchBar } from "@/components/SearchBar";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -142,21 +144,42 @@ export default function HomeScreen() {
 
   const ListHeader = (
     <>
-      <View style={[styles.brandBlock, { paddingTop: Math.max(insets.top, 0) + 28 }]}>
-        <Text style={styles.brandEyebrow}>Spatial interior studio</Text>
+      <View
+        style={[
+          styles.brandBlock,
+          { paddingTop: Math.max(insets.top, 0) + 28 },
+        ]}
+      >
         <Text style={styles.brandTitle}>Interio</Text>
-        <Text style={styles.brandSub}>
-          Rooms, pieces, and try-on in place — curated for how you live.
-        </Text>
       </View>
+
+      {/* The scan is what the app is for, so it comes before the browsing. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Scan a room"
+        onPress={() => router.push("/camera")}
+        style={({ pressed }) => [
+          styles.scanCard,
+          pressed && styles.scanPressed,
+        ]}
+      >
+        <View style={styles.scanIcon}>
+          <Feather name="camera" size={20} color={palette.white} />
+        </View>
+        <View style={styles.scanCopy}>
+          <Text style={styles.scanTitle}>Scan a room</Text>
+          <Text style={styles.scanBody}>
+            One photo. The phone finds the furniture, then you can try new
+            pieces in AR.
+          </Text>
+        </View>
+        <Feather name="chevron-right" size={20} color={palette.textSecondary} />
+      </Pressable>
 
       <SearchBar value={query} onChangeText={setQuery} />
 
       <View style={styles.sectionHeader}>
-        <View>
-          <Text style={styles.sectionEyebrow}>Curated</Text>
-          <Text style={styles.sectionTitle}>Inspiration</Text>
-        </View>
+        <Text style={styles.sectionTitle}>Inspiration</Text>
         <Text style={styles.sectionCount}>
           {INSPIRATION_DATA.length} spaces
         </Text>
@@ -206,14 +229,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md + 2,
     paddingBottom: space.sm,
   },
-  brandEyebrow: {
-    fontFamily: fontFamily.sansMedium,
-    color: palette.sage,
-    fontSize: 11,
-    letterSpacing: 2.2,
-    textTransform: "uppercase",
-    marginBottom: 6,
-  },
   brandTitle: {
     fontFamily: fontFamily.displayBold,
     fontSize: 42,
@@ -221,13 +236,41 @@ const styles = StyleSheet.create({
     letterSpacing: -0.8,
     lineHeight: 46,
   },
-  brandSub: {
-    fontFamily: fontFamily.sans,
-    fontSize: 15,
+  scanCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    marginHorizontal: space.md + 2,
+    marginTop: space.sm,
+    marginBottom: space.md,
+    padding: space.md,
+    borderRadius: radius.lg,
+    backgroundColor: palette.elevated,
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
+  scanPressed: { opacity: 0.85 },
+  scanIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: palette.text,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  scanCopy: { flex: 1 },
+  scanTitle: {
+    fontFamily: fontFamily.sansSemiBold,
+    fontSize: 16,
     lineHeight: 22,
+    color: palette.text,
+  },
+  scanBody: {
+    fontFamily: fontFamily.sans,
+    fontSize: 14,
+    lineHeight: 20,
     color: palette.textSecondary,
-    marginTop: 8,
-    maxWidth: 320,
+    marginTop: 2,
   },
 
   list: {
@@ -252,8 +295,9 @@ const styles = StyleSheet.create({
   heroOverlay: {
     ...StyleSheet.absoluteFillObject,
     top: undefined,
-    height: "32%",
-    backgroundColor: "rgba(28, 25, 22, 0.42)",
+    // Tall and dark enough that a two-line title stays readable over a light room.
+    height: "45%",
+    backgroundColor: "rgba(28, 25, 22, 0.58)",
   },
   heroMeta: {
     position: "absolute",
@@ -293,8 +337,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: "30%",
-    backgroundColor: "rgba(28, 25, 22, 0.38)",
+    height: "45%",
+    backgroundColor: "rgba(28, 25, 22, 0.55)",
   },
   cardMeta: {
     position: "absolute",
@@ -328,10 +372,8 @@ const styles = StyleSheet.create({
   },
   gridHeaderText: {
     fontFamily: fontFamily.sansMedium,
-    color: palette.textMuted,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    textTransform: "uppercase",
+    color: palette.textSecondary,
+    fontSize: 14,
   },
 
   sectionHeader: {
@@ -341,14 +383,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md + 2,
     paddingTop: space.md,
     paddingBottom: space.sm,
-  },
-  sectionEyebrow: {
-    fontFamily: fontFamily.sansMedium,
-    color: palette.sage,
-    fontSize: 10,
-    letterSpacing: 2.4,
-    textTransform: "uppercase",
-    marginBottom: 4,
   },
   sectionTitle: {
     fontFamily: fontFamily.displaySemibold,

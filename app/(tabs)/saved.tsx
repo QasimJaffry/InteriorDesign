@@ -65,11 +65,7 @@ export default function SavedScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader
-        title="Saved"
-        subtitle="Your collection"
-        trailing={trailing}
-      />
+      <ScreenHeader title="Saved" trailing={trailing} />
 
       <View style={styles.segment}>
         <Pressable

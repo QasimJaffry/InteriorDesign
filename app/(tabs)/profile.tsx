@@ -15,6 +15,7 @@ import Toast from "react-native-toast-message";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import { fontFamily, palette, radius, space } from "@/constants/theme";
 
 function getInitials(name: string): string {
@@ -34,7 +35,11 @@ export default function ProfileScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const displayName = profile?.name ?? user?.displayName ?? "—";
-  const email = profile?.email ?? user?.email ?? "—";
+  // Without Firebase the app runs as a guest on this phone: no account, password or sign-out.
+  const hasAccount = isFirebaseConfigured();
+  const email = hasAccount
+    ? (profile?.email ?? user?.email ?? "—")
+    : "Saved on this phone only";
   const initials = displayName !== "—" ? getInitials(displayName) : "?";
 
   const onChangePassword = async () => {
@@ -88,67 +93,76 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Profile" subtitle="Account" borderless />
+      <ScreenHeader title="Profile" borderless />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-      {/* Avatar + user info */}
-      <View style={styles.heroCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials}</Text>
-        </View>
-        <View style={styles.heroInfo}>
-          <Text style={styles.heroName}>{displayName}</Text>
-          <Text style={styles.heroEmail}>{email}</Text>
-        </View>
-      </View>
-
-      {/* Security section */}
-      <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Feather name="lock" size={15} color={palette.textMuted} />
-            <Text style={styles.sectionTitle}>Security</Text>
+        {/* Avatar + user info */}
+        <View style={styles.heroCard}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initials}</Text>
           </View>
-          <TextInput
-            style={styles.input}
-            placeholder="Current password"
-            placeholderTextColor={palette.textMuted}
-            secureTextEntry
-            value={currentPassword}
-            onChangeText={setCurrentPassword}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="New password"
-            placeholderTextColor={palette.textMuted}
-            secureTextEntry
-            value={newPassword}
-            onChangeText={setNewPassword}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Confirm new password"
-            placeholderTextColor={palette.textMuted}
-            secureTextEntry
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-          />
-          <Pressable
-            style={[styles.primary, busy && styles.disabled]}
-            onPress={onChangePassword}
-            disabled={busy}
-          >
-            <Text style={styles.primaryText}>Update password</Text>
-          </Pressable>
+          <View style={styles.heroInfo}>
+            <Text style={styles.heroName}>{displayName}</Text>
+            <Text style={styles.heroEmail}>{email}</Text>
+          </View>
         </View>
 
-      {/* Sign out */}
-      <Pressable style={styles.signOut} onPress={onSignOut} disabled={busy}>
-        <Feather name="log-out" size={16} color={palette.danger} style={{ marginRight: 8 }} />
-        <Text style={styles.signOutText}>Sign out</Text>
-      </Pressable>
+        {/* Security section */}
+        {hasAccount ? (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Feather name="lock" size={15} color={palette.textMuted} />
+              <Text style={styles.sectionTitle}>Security</Text>
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Current password"
+              placeholderTextColor={palette.textMuted}
+              secureTextEntry
+              value={currentPassword}
+              onChangeText={setCurrentPassword}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="New password"
+              placeholderTextColor={palette.textMuted}
+              secureTextEntry
+              value={newPassword}
+              onChangeText={setNewPassword}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Confirm new password"
+              placeholderTextColor={palette.textMuted}
+              secureTextEntry
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+            />
+            <Pressable
+              style={[styles.primary, busy && styles.disabled]}
+              onPress={onChangePassword}
+              disabled={busy}
+            >
+              <Text style={styles.primaryText}>Update password</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {/* Sign out */}
+        {hasAccount ? (
+          <Pressable style={styles.signOut} onPress={onSignOut} disabled={busy}>
+            <Feather
+              name="log-out"
+              size={16}
+              color={palette.danger}
+              style={{ marginRight: 8 }}
+            />
+            <Text style={styles.signOutText}>Sign out</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -173,8 +187,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: palette.bg,
   },
-
-
 
   // Hero card
   heroCard: {

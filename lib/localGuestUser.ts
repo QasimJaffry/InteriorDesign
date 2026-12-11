@@ -7,10 +7,10 @@ export const LOCAL_OFFLINE_UID = "local-offline-guest";
 export function createLocalGuestUser(): User {
   return {
     uid: LOCAL_OFFLINE_UID,
-    email: "qhassan1214@gmail.com",
-    emailVerified: true,
+    email: null,
+    emailVerified: false,
     isAnonymous: true,
-    displayName: "Qasim Hassan",
+    displayName: "Guest",
     phoneNumber: null,
     photoURL: null,
     providerId: "local",
