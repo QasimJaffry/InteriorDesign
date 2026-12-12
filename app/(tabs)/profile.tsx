@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   primary: {
     backgroundColor: palette.text,
     paddingVertical: 15,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     alignItems: "center",
     marginTop: space.xs,
   },

@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: palette.surface,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     paddingHorizontal: space.md,
     paddingVertical: 12,
     gap: space.sm,

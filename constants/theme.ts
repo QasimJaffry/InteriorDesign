@@ -1,67 +1,68 @@
 /**
- * INTERIO — warm plaster / linen surfaces + olive accent from the app icon.
- * Editorial interior studio: imagery leads, chrome stays quiet.
+ * Interio reads like an architect's drawing: paper and ink, one redline colour for what the
+ * camera found, condensed headings and mono numbers for sizes. Photos lead; chrome stays out of the way.
  */
 
 export const palette = {
-  // ── Backgrounds — warm plaster & linen ─────────────────────────────────────
-  bg: "#faf8f4",
-  bgMuted: "#f3efe8",
+  // Surfaces: drawing paper and white. No cream.
+  bg: "#f4f4f1",
+  bgMuted: "#ececE8".toLowerCase(),
   elevated: "#ffffff",
-  surface: "#f0ebe3",
-  surface2: "#e8e2d8",
-  border: "#ddd5c8",
-  borderSubtle: "#ebe6dc",
+  surface: "#ededE9".toLowerCase(),
+  surface2: "#e2e2dd",
+  border: "#d6d6d0",
+  borderSubtle: "#e6e6e1",
 
-  // ── Text — warm charcoal ────────────────────────────────────────────────────
-  text: "#1c1916",
-  textSecondary: "#5c564e",
-  textMuted: "#9a9288",
+  // Ink
+  text: "#121212",
+  textSecondary: "#5b5b57",
+  textMuted: "#6b6b66",
 
-  // ── Primary accent — olive from app icon ───────────────────────────────────
-  sage: "#7d8b6a",
-  sageDeep: "#4f5843",
-  sageMuted: "rgba(125, 139, 106, 0.14)",
-  sageBorder: "rgba(125, 139, 106, 0.35)",
+  // Primary actions are ink, like a drawing. The old key names are kept so every screen follows.
+  sage: "#121212",
+  sageDeep: "#000000",
+  sageMuted: "rgba(18, 18, 18, 0.06)",
+  sageBorder: "rgba(18, 18, 18, 0.24)",
 
-  // ── Links ──────────────────────────────────────────────────────────────────
-  link: "#7d8b6a",
-  linkHover: "#4f5843",
+  link: "#121212",
+  linkHover: "#000000",
 
-  // ── Secondary accent — soft moss ───────────────────────────────────────────
-  ice: "#a3ad90",
+  // The redline: marks detected furniture, measurements and the active tab. Nothing else.
+  redline: "#e0451f",
+  ice: "#e0451f",
 
-  // ── Danger ─────────────────────────────────────────────────────────────────
-  danger: "#b83a32",
-  dangerBg: "rgba(184, 58, 50, 0.08)",
+  danger: "#b3261e",
+  dangerBg: "rgba(179, 38, 30, 0.08)",
 
-  // ── Info / banners ─────────────────────────────────────────────────────────
-  infoBg: "#f3efe8",
-  infoBorder: "#ddd5c8",
+  infoBg: "#ececE8".toLowerCase(),
+  infoBorder: "#d6d6d0",
 
-  // ── Utilities ──────────────────────────────────────────────────────────────
-  overlay: "rgba(28, 25, 22, 0.72)",
+  overlay: "rgba(18, 18, 18, 0.72)",
   black: "#000000",
   white: "#ffffff",
 } as const;
 
 /** Loaded via expo-google-fonts — keys must match useFonts map. */
 export const fontFamily = {
-  displayMedium: "CormorantGaramond_500Medium",
-  displaySemibold: "CormorantGaramond_600SemiBold",
-  displayBold: "CormorantGaramond_700Bold",
-  sans: "PlusJakartaSans_400Regular",
-  sansMedium: "PlusJakartaSans_500Medium",
-  sansSemiBold: "PlusJakartaSans_600SemiBold",
-  sansBold: "PlusJakartaSans_700Bold",
+  // Headings: Archivo Narrow, close to the lettering on architectural drawings.
+  displayMedium: "ArchivoNarrow_600SemiBold",
+  displaySemibold: "ArchivoNarrow_600SemiBold",
+  displayBold: "ArchivoNarrow_700Bold",
+  sans: "Archivo_400Regular",
+  sansMedium: "Archivo_500Medium",
+  sansSemiBold: "Archivo_600SemiBold",
+  sansBold: "Archivo_700Bold",
+  // Sizes, counts and dates.
+  mono: "IBMPlexMono_400Regular",
+  monoMedium: "IBMPlexMono_500Medium",
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 28,
+  sm: 2,
+  md: 4,
+  lg: 6,
+  xl: 8,
+  xxl: 10,
   full: 999,
 } as const;
 

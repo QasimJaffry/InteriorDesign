@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.overlay,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.15)",
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     paddingHorizontal: space.md,
     paddingVertical: 10,
     gap: 10,
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.sage,
     paddingHorizontal: space.xl,
     paddingVertical: 15,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     marginTop: space.sm,
   },
   permBtnText: {

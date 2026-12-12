@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     marginHorizontal: space.md,
     marginBottom: space.sm,
     padding: 4,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     backgroundColor: palette.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: palette.border,
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   segBtn: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     alignItems: "center",
   },
   segBtnActive: {
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.sage,
     paddingHorizontal: space.xl,
     paddingVertical: 15,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
   },
   primaryText: {
     fontFamily: fontFamily.sansSemiBold,

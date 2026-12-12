@@ -12,8 +12,9 @@
     "seed:furniture": "node scripts/seed-furniture.cjs"
   },
   "dependencies": {
-    "@expo-google-fonts/cormorant-garamond": "^0.4.1",
-    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@expo-google-fonts/archivo": "^0.4.2",
+    "@expo-google-fonts/archivo-narrow": "^0.4.2",
+    "@expo-google-fonts/ibm-plex-mono": "^0.4.2",
     "@expo/vector-icons": "^14.1.0",
     "@infinitered/react-native-mlkit-core": "^5.0.0",
     "@infinitered/react-native-mlkit-object-detection": "^5.0.0",

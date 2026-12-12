@@ -3,6 +3,7 @@ import {
   Dimensions,
   FlatList,
   Image,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -76,9 +77,20 @@ function CategoryChips({
 }
 
 /** Full-bleed featured space — photography leads, type sits quietly. */
-function HeroCard({ item }: { item: InspirationItem }) {
+function HeroCard({
+  item,
+  onOpen,
+}: {
+  item: InspirationItem;
+  onOpen: () => void;
+}) {
   return (
-    <View style={[styles.hero, { width: HERO_W, height: HERO_H }]}>
+    <Pressable
+      onPress={onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.label}, ${item.style}`}
+      style={[styles.hero, { width: HERO_W, height: HERO_H }]}
+    >
       <Image
         source={item.image}
         style={{ width: HERO_W, height: HERO_H }}
@@ -91,14 +103,25 @@ function HeroCard({ item }: { item: InspirationItem }) {
           {item.label}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
 /** Grid tile — short 3:2 frames so rooms read as photos, not skyscrapers. */
-function InspirationCard({ item }: { item: InspirationItem }) {
+function InspirationCard({
+  item,
+  onOpen,
+}: {
+  item: InspirationItem;
+  onOpen: () => void;
+}) {
   return (
-    <View style={[styles.card, { width: CARD_W, height: CARD_H }]}>
+    <Pressable
+      onPress={onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.label}, ${item.style}`}
+      style={[styles.card, { width: CARD_W, height: CARD_H }]}
+    >
       <Image
         source={item.image}
         style={{ width: CARD_W, height: CARD_H }}
@@ -111,7 +134,72 @@ function InspirationCard({ item }: { item: InspirationItem }) {
           {item.label}
         </Text>
       </View>
-    </View>
+    </Pressable>
+  );
+}
+
+const SHEET_W = Math.min(Dimensions.get("window").width, 560);
+
+/** A space opened from the feed: the photo at full width, what it is, and the way to try it at home. */
+function SpaceSheet({
+  item,
+  onClose,
+}: {
+  item: InspirationItem | null;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      visible={item !== null}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+    >
+      <View style={styles.sheetRoot}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityLabel="Close"
+        />
+        {item ? (
+          <View style={styles.sheet}>
+            <Image
+              source={item.image}
+              style={{ width: SHEET_W, height: Math.round(SHEET_W * 0.75) }}
+              resizeMode="cover"
+            />
+            <View style={styles.sheetBody}>
+              <Text style={styles.sheetStyle}>{item.style}</Text>
+              <Text style={styles.sheetTitle}>{item.label}</Text>
+              {item.tags.length ? (
+                <Text style={styles.sheetTags}>{item.tags.join(" · ")}</Text>
+              ) : null}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  onClose();
+                  router.push("/camera");
+                }}
+                style={({ pressed }) => [
+                  styles.scanBar,
+                  pressed && styles.scanPressed,
+                ]}
+              >
+                <Text style={styles.scanTitle}>Scan your room</Text>
+                <Text style={styles.scanHint}>try this look →</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={onClose}
+                style={styles.sheetClose}
+              >
+                <Text style={styles.sheetCloseText}>Close</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+      </View>
+    </Modal>
   );
 }
 
@@ -119,6 +207,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("");
+  const [open, setOpen] = useState<InspirationItem | null>(null);
   const debounced = useDebouncedValue(query, 300);
 
   const feed = useMemo(() => {
@@ -154,40 +243,40 @@ export default function HomeScreen() {
       </View>
 
       {/* The scan is what the app is for, so it comes before the browsing. */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Scan a room"
-        onPress={() => router.push("/camera")}
-        style={({ pressed }) => [
-          styles.scanCard,
-          pressed && styles.scanPressed,
-        ]}
-      >
-        <View style={styles.scanIcon}>
-          <Feather name="camera" size={20} color={palette.white} />
-        </View>
-        <View style={styles.scanCopy}>
+      <View style={styles.scanBlock}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Scan a room"
+          accessibilityHint="Opens the camera"
+          onPress={() => router.push("/camera")}
+          style={({ pressed }) => [
+            styles.scanBar,
+            pressed && styles.scanPressed,
+          ]}
+        >
           <Text style={styles.scanTitle}>Scan a room</Text>
-          <Text style={styles.scanBody}>
-            One photo. The phone finds the furniture, then you can try new
-            pieces in AR.
-          </Text>
-        </View>
-        <Feather name="chevron-right" size={20} color={palette.textSecondary} />
-      </Pressable>
+          <Text style={styles.scanHint}>one photo →</Text>
+        </Pressable>
+        <Text style={styles.scanBody}>
+          The phone finds the furniture and labels it. Then try new pieces in
+          AR, at real size.
+        </Text>
+      </View>
 
       <SearchBar value={query} onChangeText={setQuery} />
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Inspiration</Text>
         <Text style={styles.sectionCount}>
-          {INSPIRATION_DATA.length} spaces
+          {feed.length} {feed.length === 1 ? "space" : "spaces"}
         </Text>
       </View>
 
       <CategoryChips active={activeCategory} onSelect={setActiveCategory} />
 
-      {heroItem && <HeroCard item={heroItem} />}
+      {heroItem && (
+        <HeroCard item={heroItem} onOpen={() => setOpen(heroItem)} />
+      )}
 
       {gridItems.length > 0 && (
         <View style={styles.gridHeader}>
@@ -213,13 +302,51 @@ export default function HomeScreen() {
             <Text style={styles.empty}>No spaces match your search.</Text>
           ) : null
         }
-        renderItem={({ item }) => <InspirationCard item={item} />}
+        renderItem={({ item }) => (
+          <InspirationCard item={item} onOpen={() => setOpen(item)} />
+        )}
       />
+      <SpaceSheet item={open} onClose={() => setOpen(null)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  sheetRoot: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: palette.overlay,
+  },
+  sheet: {
+    backgroundColor: palette.bg,
+    paddingBottom: space.lg,
+    width: SHEET_W,
+    alignSelf: "center",
+  },
+  sheetBody: { padding: space.md + 2, gap: space.sm },
+  sheetStyle: {
+    fontFamily: fontFamily.mono,
+    fontSize: 13,
+    color: palette.textSecondary,
+  },
+  sheetTitle: {
+    fontFamily: fontFamily.displayBold,
+    fontSize: 26,
+    lineHeight: 30,
+    color: palette.text,
+  },
+  sheetTags: {
+    fontFamily: fontFamily.sans,
+    fontSize: 14,
+    lineHeight: 20,
+    color: palette.textSecondary,
+  },
+  sheetClose: { minHeight: 48, alignItems: "center", justifyContent: "center" },
+  sheetCloseText: {
+    fontFamily: fontFamily.sansMedium,
+    fontSize: 16,
+    color: palette.text,
+  },
   container: {
     flex: 1,
     backgroundColor: palette.bg,
@@ -236,41 +363,37 @@ const styles = StyleSheet.create({
     letterSpacing: -0.8,
     lineHeight: 46,
   },
-  scanCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
+  scanBlock: {
     marginHorizontal: space.md + 2,
     marginTop: space.sm,
-    marginBottom: space.md,
-    padding: space.md,
-    borderRadius: radius.lg,
-    backgroundColor: palette.elevated,
-    borderWidth: 1,
-    borderColor: palette.border,
+    marginBottom: space.lg,
+    gap: space.sm,
+  },
+  scanBar: {
+    minHeight: 54,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: space.md + 2,
+    backgroundColor: palette.text,
+    borderRadius: radius.sm,
   },
   scanPressed: { opacity: 0.85 },
-  scanIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: palette.text,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  scanCopy: { flex: 1 },
   scanTitle: {
-    fontFamily: fontFamily.sansSemiBold,
-    fontSize: 16,
-    lineHeight: 22,
-    color: palette.text,
+    fontFamily: fontFamily.displayBold,
+    fontSize: 18,
+    color: palette.white,
+  },
+  scanHint: {
+    fontFamily: fontFamily.mono,
+    fontSize: 13,
+    color: palette.white,
   },
   scanBody: {
     fontFamily: fontFamily.sans,
     fontSize: 14,
     lineHeight: 20,
     color: palette.textSecondary,
-    marginTop: 2,
   },
 
   list: {
@@ -284,7 +407,7 @@ const styles = StyleSheet.create({
 
   hero: {
     marginBottom: CARD_GAP + 4,
-    borderRadius: radius.xxl,
+    borderRadius: radius.sm,
     overflow: "hidden",
     backgroundColor: palette.surface2,
   },
@@ -406,7 +529,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     backgroundColor: "transparent",
     borderWidth: 1,
     borderColor: palette.border,

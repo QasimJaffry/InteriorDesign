@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     backgroundColor: palette.surface,
     borderWidth: 1,
     borderColor: palette.border,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   primary: {
     backgroundColor: palette.text,
     paddingVertical: 16,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     alignItems: "center",
     marginTop: space.lg,
   },
