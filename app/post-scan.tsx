@@ -59,9 +59,7 @@ function pickSuggestions(
   return out;
 }
 
-function filterInspirationByTypes(
-  detectedTypes: string[],
-): InspirationItem[] {
+function filterInspirationByTypes(detectedTypes: string[]): InspirationItem[] {
   const types = new Set(detectedTypes.map((t) => t.toLowerCase()));
   const matched = INSPIRATION_DATA.filter((item) =>
     item.tags.some((tag) => types.has(tag.toLowerCase())),
@@ -183,9 +181,16 @@ export default function PostScanScreen() {
           contentContainerStyle={styles.chipsRow}
         >
           {allDetectedTypes.map((t, idx) => (
-            <View key={t} style={[styles.chip, idx === 0 && styles.chipPrimary]}>
-              <View style={[styles.chipDot, idx === 0 && styles.chipDotPrimary]} />
-              <Text style={[styles.chipText, idx === 0 && styles.chipTextPrimary]}>
+            <View
+              key={t}
+              style={[styles.chip, idx === 0 && styles.chipPrimary]}
+            >
+              <View
+                style={[styles.chipDot, idx === 0 && styles.chipDotPrimary]}
+              />
+              <Text
+                style={[styles.chipText, idx === 0 && styles.chipTextPrimary]}
+              >
                 {t}
                 {idx === 0 && confPct != null && !Number.isNaN(confPct)
                   ? ` · ${confPct}%`
@@ -208,7 +213,7 @@ export default function PostScanScreen() {
           <View style={styles.inspoSection}>
             <Text style={styles.sectionLabel}>Interior inspiration</Text>
             <Text style={styles.sectionSub}>
-              Real spaces featuring {allDetectedTypes.slice(0, 2).join(" & ")} pieces
+              Real rooms with a {allDetectedTypes.slice(0, 2).join(" and a ")}
             </Text>
             <ScrollView
               horizontal
@@ -245,7 +250,7 @@ export default function PostScanScreen() {
             <View>
               <Text style={styles.arBannerTitle}>Place in your room</Text>
               <Text style={styles.arBannerSub}>
-                See how {primaryType} pieces look in AR
+                Try a {primaryType} in AR, at real size
               </Text>
             </View>
           </View>
@@ -255,7 +260,7 @@ export default function PostScanScreen() {
         {/* Furniture suggestions */}
         <Text style={styles.sectionLabel}>Suggested pieces</Text>
         <Text style={styles.sectionSub}>
-          Matched to your scan — primary detections first, then complementary picks.
+          What the scan found first, then pieces that go with it.
         </Text>
 
         {error ? (
@@ -327,11 +332,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   kicker: {
-    fontFamily: fontFamily.sansSemiBold,
-    color: palette.sage,
-    fontSize: 11,
-    letterSpacing: 2,
-    textTransform: "uppercase",
+    fontFamily: fontFamily.mono,
+    color: palette.textSecondary,
+    fontSize: 13,
     marginBottom: space.xs,
   },
   title: {
@@ -364,15 +367,13 @@ const styles = StyleSheet.create({
     backgroundColor: palette.sageMuted,
     borderColor: palette.sageBorder,
   },
+  // A redline square, like the markers on the scan: each one is something the camera found.
   chipDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: palette.textMuted,
+    width: 8,
+    height: 8,
+    backgroundColor: palette.redline,
   },
-  chipDotPrimary: {
-    backgroundColor: palette.sage,
-  },
+  chipDotPrimary: {},
   chipText: {
     fontFamily: fontFamily.sansMedium,
     color: palette.textSecondary,
@@ -462,7 +463,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
     marginBottom: space.md,
-    textTransform: "capitalize",
   },
 
   // ── Layout tips ───────────────────────────────────────────────────────────
@@ -528,8 +528,7 @@ const styles = StyleSheet.create({
   arBannerSub: {
     fontFamily: fontFamily.sans,
     color: palette.textSecondary,
-    fontSize: 12,
-    textTransform: "capitalize",
+    fontSize: 13,
     marginTop: 2,
   },
 
