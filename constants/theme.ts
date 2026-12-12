@@ -1,68 +1,84 @@
 /**
- * Interio reads like an architect's drawing: paper and ink, one redline colour for what the
- * camera found, condensed headings and mono numbers for sizes. Photos lead; chrome stays out of the way.
+ * Interio is a tool for your home, so it borrows from a hardware store: concrete grey, workshop
+ * navy and safety orange, with one colour per kind of furniture. Funnel for type, mono for sizes.
  */
 
 export const palette = {
-  // Surfaces: drawing paper and white. No cream.
-  bg: "#f4f4f1",
-  bgMuted: "#ececE8".toLowerCase(),
+  // Concrete and white, like a hardware store floor.
+  bg: "#e9e8e4",
+  bgMuted: "#e1e0db",
   elevated: "#ffffff",
-  surface: "#ededE9".toLowerCase(),
-  surface2: "#e2e2dd",
-  border: "#d6d6d0",
-  borderSubtle: "#e6e6e1",
+  surface: "#f3f2ef",
+  surface2: "#deddd8",
+  border: "#cfcec8",
+  borderSubtle: "#deddd8",
 
-  // Ink
-  text: "#121212",
-  textSecondary: "#5b5b57",
-  textMuted: "#6b6b66",
+  // Workshop navy
+  text: "#10202e",
+  textSecondary: "#4a5865",
+  textMuted: "#5c6873",
 
-  // Primary actions are ink, like a drawing. The old key names are kept so every screen follows.
-  sage: "#121212",
-  sageDeep: "#000000",
-  sageMuted: "rgba(18, 18, 18, 0.06)",
-  sageBorder: "rgba(18, 18, 18, 0.24)",
+  // Primary actions are navy with white text. The old key names are kept so every screen follows.
+  sage: "#10202e",
+  sageDeep: "#081420",
+  sageMuted: "rgba(16, 32, 46, 0.07)",
+  sageBorder: "rgba(16, 32, 46, 0.24)",
 
-  link: "#121212",
-  linkHover: "#000000",
+  link: "#10202e",
+  linkHover: "#081420",
 
-  // The redline: marks detected furniture, measurements and the active tab. Nothing else.
-  redline: "#e0451f",
-  ice: "#e0451f",
+  // Safety orange: Scan, AR and the active tab. A fill only: navy text sits on it, never orange text on grey.
+  redline: "#ff5a1f",
+  ice: "#ff5a1f",
 
   danger: "#b3261e",
   dangerBg: "rgba(179, 38, 30, 0.08)",
 
-  infoBg: "#ececE8".toLowerCase(),
-  infoBorder: "#d6d6d0",
+  infoBg: "#f3f2ef",
+  infoBorder: "#cfcec8",
 
-  overlay: "rgba(18, 18, 18, 0.72)",
+  overlay: "rgba(8, 20, 32, 0.72)",
   black: "#000000",
   white: "#ffffff",
 } as const;
 
+/**
+ * Each kind of furniture keeps one colour everywhere it appears (detection boxes, tags, chips),
+ * so the map is learned at a glance. Text on these is navy.
+ */
+export const furnitureColor: Record<string, string> = {
+  sofa: "#ff5a1f",
+  chair: "#2e6bff",
+  table: "#0fa36b",
+  lamp: "#f2b705",
+  bed: "#8e5bff",
+  rug: "#d9468a",
+  shelf: "#00a3b4",
+  cabinet: "#00a3b4",
+};
+export const colorForFurniture = (type: string): string =>
+  furnitureColor[type.toLowerCase()] ?? "#6b7785";
+
 /** Loaded via expo-google-fonts — keys must match useFonts map. */
 export const fontFamily = {
-  // Headings: Archivo Narrow, close to the lettering on architectural drawings.
-  displayMedium: "ArchivoNarrow_600SemiBold",
-  displaySemibold: "ArchivoNarrow_600SemiBold",
-  displayBold: "ArchivoNarrow_700Bold",
-  sans: "Archivo_400Regular",
-  sansMedium: "Archivo_500Medium",
-  sansSemiBold: "Archivo_600SemiBold",
-  sansBold: "Archivo_700Bold",
+  displayMedium: "FunnelDisplay_600SemiBold",
+  displaySemibold: "FunnelDisplay_700Bold",
+  displayBold: "FunnelDisplay_800ExtraBold",
+  sans: "FunnelSans_400Regular",
+  sansMedium: "FunnelSans_500Medium",
+  sansSemiBold: "FunnelSans_600SemiBold",
+  sansBold: "FunnelSans_700Bold",
   // Sizes, counts and dates.
   mono: "IBMPlexMono_400Regular",
   monoMedium: "IBMPlexMono_500Medium",
 } as const;
 
 export const radius = {
-  sm: 2,
-  md: 4,
-  lg: 6,
-  xl: 8,
-  xxl: 10,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
   full: 999,
 } as const;
 

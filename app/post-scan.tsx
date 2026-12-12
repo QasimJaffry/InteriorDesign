@@ -1,6 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Dimensions,
   FlatList,
@@ -24,7 +24,14 @@ import {
 import { getRoomSuggestionsForType } from "@/constants/roomSuggestions";
 import { useToggleFavourite } from "@/hooks/useFavourites";
 import { useAppStore } from "@/store/appStore";
-import { fontFamily, palette, radius, space } from "@/constants/theme";
+import {
+  colorForFurniture,
+  fontFamily,
+  palette,
+  radius,
+  space,
+} from "@/constants/theme";
+import { getScan, removeScan, type Scan } from "@/lib/scanHistory";
 import type { Furniture } from "@/types/models";
 
 const SCREEN_W = Dimensions.get("window").width;
@@ -94,7 +101,18 @@ export default function PostScanScreen() {
     detectedType?: string;
     confidence?: string;
     allTypes?: string;
+    scanId?: string;
   }>();
+  const scanId = typeof params.scanId === "string" ? params.scanId : undefined;
+  const [scan, setScan] = useState<Scan | null>(null);
+  useEffect(() => {
+    if (!scanId) return;
+    let live = true;
+    void getScan(scanId).then((s) => live && setScan(s));
+    return () => {
+      live = false;
+    };
+  }, [scanId]);
 
   const detectedType =
     typeof params.detectedType === "string"
@@ -171,7 +189,22 @@ export default function PostScanScreen() {
           <Feather name="x" size={20} color={palette.textMuted} />
         </Pressable>
 
-        <Text style={styles.kicker}>Scan result</Text>
+        {scan?.photoUri ? (
+          <Image
+            source={{ uri: scan.photoUri }}
+            style={styles.scanPhoto}
+            resizeMode="cover"
+            accessibilityLabel="Your photo of the room"
+          />
+        ) : null}
+        <Text style={styles.kicker}>
+          {scan
+            ? new Date(scan.scannedAtMs).toLocaleDateString(undefined, {
+                day: "numeric",
+                month: "long",
+              })
+            : "Scan result"}
+        </Text>
         <Text style={styles.title}>{bundle.headline}</Text>
 
         {/* Detected type chips */}
@@ -186,7 +219,10 @@ export default function PostScanScreen() {
               style={[styles.chip, idx === 0 && styles.chipPrimary]}
             >
               <View
-                style={[styles.chipDot, idx === 0 && styles.chipDotPrimary]}
+                style={[
+                  styles.chipDot,
+                  { backgroundColor: colorForFurniture(t) },
+                ]}
               />
               <Text
                 style={[styles.chipText, idx === 0 && styles.chipTextPrimary]}
@@ -298,6 +334,17 @@ export default function PostScanScreen() {
         >
           <Text style={styles.primaryText}>Browse full catalogue</Text>
         </Pressable>
+        {scanId ? (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.removeScan}
+            onPress={() => {
+              void removeScan(scanId).then(() => router.replace("/(tabs)"));
+            }}
+          >
+            <Text style={styles.removeScanText}>Remove from your rooms</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -367,11 +414,24 @@ const styles = StyleSheet.create({
     backgroundColor: palette.sageMuted,
     borderColor: palette.sageBorder,
   },
-  // A redline square, like the markers on the scan: each one is something the camera found.
+  // Each found piece in its furniture colour, the same one its tag uses everywhere.
   chipDot: {
-    width: 8,
-    height: 8,
-    backgroundColor: palette.redline,
+    width: 10,
+    height: 10,
+    borderRadius: 3,
+  },
+  scanPhoto: {
+    width: "100%",
+    height: 180,
+    borderRadius: radius.lg,
+    marginBottom: space.md,
+    backgroundColor: palette.surface2,
+  },
+  removeScan: { minHeight: 48, alignItems: "center", justifyContent: "center" },
+  removeScanText: {
+    fontFamily: fontFamily.sansMedium,
+    fontSize: 15,
+    color: palette.danger,
   },
   chipDotPrimary: {},
   chipText: {

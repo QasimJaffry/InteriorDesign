@@ -17,6 +17,7 @@ import Feather from "@expo/vector-icons/Feather";
 
 import { allDetectionsFromLabels, bestDetectionFromLabels } from "@/lib/mlLabelMap";
 import { useScanResult } from "@/hooks/useScanResult";
+import { addScan } from "@/lib/scanHistory";
 import { useAppStore } from "@/store/appStore";
 import { fontFamily, palette, radius, space } from "@/constants/theme";
 
@@ -83,12 +84,21 @@ export function CameraNative() {
       setLastResult(best);
       await saveScanResult(best.type, best.confidence);
       setScanFilter(best.type);
+      // Keep the room on the phone so it shows up under Your rooms. The temporary photo is
+      // still deleted below; this keeps a copy in app storage.
+      const types = allDetections.map((d) => d.type);
+      const scan = await addScan({
+        photoUri,
+        types: types.length ? types : [best.type],
+        confidence: best.confidence,
+      }).catch(() => null);
       router.replace({
         pathname: "/post-scan",
         params: {
           detectedType: best.type,
           confidence: String(best.confidence),
-          allTypes: allDetections.map((d) => d.type).join(","),
+          allTypes: types.join(","),
+          ...(scan ? { scanId: scan.id } : {}),
         },
       });
     } catch {

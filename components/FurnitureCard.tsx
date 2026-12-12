@@ -9,7 +9,12 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { fontFamily, palette, radius } from "@/constants/theme";
+import {
+  colorForFurniture,
+  fontFamily,
+  palette,
+  radius,
+} from "@/constants/theme";
 import type { Furniture } from "@/types/models";
 
 type Props = {
@@ -55,9 +60,17 @@ export function FurnitureCard({
       </View>
 
       <View style={styles.meta}>
-        <Text style={styles.type} numberOfLines={1}>
-          {item.type}
-        </Text>
+        {/* The same furniture colour the scan uses, so a sofa reads as a sofa everywhere. */}
+        <View
+          style={[
+            styles.typeTag,
+            { backgroundColor: colorForFurniture(item.type) },
+          ]}
+        >
+          <Text style={styles.type} numberOfLines={1}>
+            {item.type}
+          </Text>
+        </View>
         <Text style={styles.name} numberOfLines={2}>
           {item.name}
         </Text>
@@ -94,12 +107,18 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     gap: 3,
   },
+  typeTag: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+    marginBottom: 2,
+  },
   type: {
-    fontFamily: fontFamily.sansMedium,
-    color: palette.textMuted,
-    fontSize: 10,
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
+    fontFamily: fontFamily.sansBold,
+    color: palette.text,
+    fontSize: 12,
+    textTransform: "capitalize",
   },
   name: {
     fontFamily: fontFamily.displaySemibold,

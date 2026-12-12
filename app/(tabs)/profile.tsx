@@ -1,6 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
-import { router } from "expo-router";
-import React, { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -16,6 +16,8 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { isFirebaseConfigured } from "@/lib/firebase";
+import { listScans } from "@/lib/scanHistory";
+import { useAppStore } from "@/store/appStore";
 import { fontFamily, palette, radius, space } from "@/constants/theme";
 
 function getInitials(name: string): string {
@@ -37,6 +39,17 @@ export default function ProfileScreen() {
   const displayName = profile?.name ?? user?.displayName ?? "—";
   // Without Firebase the app runs as a guest on this phone: no account, password or sign-out.
   const hasAccount = isFirebaseConfigured();
+  const savedCount = useAppStore((st) => st.savedIds.length);
+  const [roomCount, setRoomCount] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void listScans().then((list) => live && setRoomCount(list.length));
+      return () => {
+        live = false;
+      };
+    }, []),
+  );
   const email = hasAccount
     ? (profile?.email ?? user?.email ?? "—")
     : "Saved on this phone only";
@@ -109,6 +122,38 @@ export default function ProfileScreen() {
             <Text style={styles.heroEmail}>{email}</Text>
           </View>
         </View>
+
+        {/* What's on this phone, each a way back in. */}
+        <View style={styles.statsRow}>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.stat}
+            onPress={() => router.push("/(tabs)")}
+          >
+            <Text style={styles.statNumber}>{roomCount}</Text>
+            <Text style={styles.statLabel}>
+              {roomCount === 1 ? "room scanned" : "rooms scanned"}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.stat}
+            onPress={() => router.push("/(tabs)/saved")}
+          >
+            <Text style={styles.statNumber}>{savedCount}</Text>
+            <Text style={styles.statLabel}>
+              {savedCount === 1 ? "piece saved" : "pieces saved"}
+            </Text>
+          </Pressable>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.scanAgain}
+          onPress={() => router.push("/camera")}
+        >
+          <Feather name="maximize" size={18} color={palette.text} />
+          <Text style={styles.scanAgainText}>Scan another room</Text>
+        </Pressable>
 
         {/* Security section */}
         {hasAccount ? (
@@ -234,6 +279,38 @@ const styles = StyleSheet.create({
   },
 
   // Section card
+  statsRow: { flexDirection: "row", gap: space.sm, marginBottom: space.sm },
+  stat: {
+    flex: 1,
+    backgroundColor: palette.elevated,
+    borderRadius: radius.lg,
+    padding: space.md,
+  },
+  statNumber: {
+    fontFamily: fontFamily.displayBold,
+    fontSize: 32,
+    color: palette.text,
+  },
+  statLabel: {
+    fontFamily: fontFamily.sans,
+    fontSize: 14,
+    color: palette.textSecondary,
+  },
+  scanAgain: {
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.sm,
+    backgroundColor: palette.redline,
+    borderRadius: radius.lg,
+    marginBottom: space.md,
+  },
+  scanAgainText: {
+    fontFamily: fontFamily.sansBold,
+    fontSize: 16,
+    color: palette.text,
+  },
   section: {
     backgroundColor: palette.elevated,
     borderRadius: radius.xl,

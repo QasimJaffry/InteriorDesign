@@ -1,14 +1,15 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import {
-  Archivo_400Regular,
-  Archivo_500Medium,
-  Archivo_600SemiBold,
-  Archivo_700Bold,
-} from "@expo-google-fonts/archivo";
+  FunnelDisplay_600SemiBold,
+  FunnelDisplay_700Bold,
+  FunnelDisplay_800ExtraBold,
+} from "@expo-google-fonts/funnel-display";
 import {
-  ArchivoNarrow_600SemiBold,
-  ArchivoNarrow_700Bold,
-} from "@expo-google-fonts/archivo-narrow";
+  FunnelSans_400Regular,
+  FunnelSans_500Medium,
+  FunnelSans_600SemiBold,
+  FunnelSans_700Bold,
+} from "@expo-google-fonts/funnel-sans";
 import {
   IBMPlexMono_400Regular,
   IBMPlexMono_500Medium,
@@ -54,12 +55,13 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     ...FontAwesome.font,
-    Archivo_400Regular,
-    Archivo_500Medium,
-    Archivo_600SemiBold,
-    Archivo_700Bold,
-    ArchivoNarrow_600SemiBold,
-    ArchivoNarrow_700Bold,
+    FunnelDisplay_600SemiBold,
+    FunnelDisplay_700Bold,
+    FunnelDisplay_800ExtraBold,
+    FunnelSans_400Regular,
+    FunnelSans_500Medium,
+    FunnelSans_600SemiBold,
+    FunnelSans_700Bold,
     IBMPlexMono_400Regular,
     IBMPlexMono_500Medium,
   });

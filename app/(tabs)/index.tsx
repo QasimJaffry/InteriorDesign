@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   Dimensions,
   FlatList,
@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Feather from "@expo/vector-icons/Feather";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 
 import { SearchBar } from "@/components/SearchBar";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -20,7 +20,14 @@ import {
   INSPIRATION_DATA,
   type InspirationItem,
 } from "@/constants/inspirationData";
-import { fontFamily, palette, radius, space } from "@/constants/theme";
+import {
+  colorForFurniture,
+  fontFamily,
+  palette,
+  radius,
+  space,
+} from "@/constants/theme";
+import { listScans, type Scan } from "@/lib/scanHistory";
 import { StatusBar } from "expo-status-bar";
 
 const SCREEN_W = Dimensions.get("window").width;
@@ -138,6 +145,67 @@ function InspirationCard({
   );
 }
 
+/** A room the person scanned: their photo, what was found, and a way back into the result. */
+function RoomCard({ scan }: { scan: Scan }) {
+  const date = new Date(scan.scannedAtMs).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+  });
+  const title = scan.types
+    .slice(0, 2)
+    .map((t, i) => (i === 0 ? t[0].toUpperCase() + t.slice(1) : t))
+    .join(" and ");
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${scan.types.length} found, ${date}`}
+      onPress={() =>
+        router.push({
+          pathname: "/post-scan",
+          params: {
+            detectedType: scan.types[0],
+            confidence: String(scan.confidence),
+            allTypes: scan.types.join(","),
+            scanId: scan.id,
+          },
+        })
+      }
+      style={styles.roomCard}
+    >
+      <View style={styles.roomPhoto}>
+        {scan.photoUri ? (
+          <Image
+            source={{ uri: scan.photoUri }}
+            style={StyleSheet.absoluteFill}
+            resizeMode="cover"
+          />
+        ) : null}
+        <View style={styles.roomTags}>
+          {scan.types.slice(0, 3).map((t) => (
+            <View
+              key={t}
+              style={[
+                styles.roomTag,
+                { backgroundColor: colorForFurniture(t) },
+              ]}
+            >
+              <Text style={styles.roomTagText}>{t}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.roomMeta}>
+        <Text style={styles.roomTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={styles.roomSub}>
+          {scan.types.length} found · {date}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
 const SHEET_W = Math.min(Dimensions.get("window").width, 560);
 
 /** A space opened from the feed: the photo at full width, what it is, and the way to try it at home. */
@@ -208,6 +276,17 @@ export default function HomeScreen() {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("");
   const [open, setOpen] = useState<InspirationItem | null>(null);
+  const [scans, setScans] = useState<Scan[]>([]);
+  // Reload when Home comes back into view, so a scan just taken is listed.
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void listScans().then((list) => live && setScans(list));
+      return () => {
+        live = false;
+      };
+    }, []),
+  );
   const debounced = useDebouncedValue(query, 300);
 
   const feed = useMemo(() => {
@@ -239,7 +318,8 @@ export default function HomeScreen() {
           { paddingTop: Math.max(insets.top, 0) + 28 },
         ]}
       >
-        <Text style={styles.brandTitle}>Interio</Text>
+        <Text style={styles.wordmark}>interio</Text>
+        <Text style={styles.brandTitle}>What's in your room?</Text>
       </View>
 
       {/* The scan is what the app is for, so it comes before the browsing. */}
@@ -254,19 +334,39 @@ export default function HomeScreen() {
             pressed && styles.scanPressed,
           ]}
         >
-          <Text style={styles.scanTitle}>Scan a room</Text>
-          <Text style={styles.scanHint}>one photo →</Text>
+          <View style={styles.scanIcon}>
+            <Feather name="maximize" size={20} color={palette.text} />
+          </View>
+          <View style={styles.scanCopy}>
+            <Text style={styles.scanTitle}>Scan a room</Text>
+            <Text style={styles.scanHint}>Point, shoot, see what it finds</Text>
+          </View>
+          <Feather name="chevron-right" size={20} color={palette.white} />
         </Pressable>
-        <Text style={styles.scanBody}>
-          The phone finds the furniture and labels it. Then try new pieces in
-          AR, at real size.
-        </Text>
       </View>
+
+      {scans.length > 0 ? (
+        <View style={styles.roomsBlock}>
+          <View style={styles.sectionHeaderTight}>
+            <Text style={styles.sectionTitle}>Your rooms</Text>
+            <Text style={styles.sectionCount}>{scans.length} scanned</Text>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.roomsRow}
+          >
+            {scans.map((scan) => (
+              <RoomCard key={scan.id} scan={scan} />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       <SearchBar value={query} onChangeText={setQuery} />
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Inspiration</Text>
+        <Text style={styles.sectionTitle}>Ideas</Text>
         <Text style={styles.sectionCount}>
           {feed.length} {feed.length === 1 ? "space" : "spaces"}
         </Text>
@@ -356,44 +456,97 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md + 2,
     paddingBottom: space.sm,
   },
+  wordmark: {
+    fontFamily: fontFamily.displayBold,
+    fontSize: 22,
+    color: palette.text,
+    letterSpacing: -0.4,
+    marginBottom: space.md,
+  },
   brandTitle: {
     fontFamily: fontFamily.displayBold,
-    fontSize: 42,
+    fontSize: 32,
     color: palette.text,
-    letterSpacing: -0.8,
-    lineHeight: 46,
+    letterSpacing: -0.6,
+    lineHeight: 36,
   },
   scanBlock: {
     marginHorizontal: space.md + 2,
-    marginTop: space.sm,
+    marginTop: space.md,
     marginBottom: space.lg,
-    gap: space.sm,
   },
   scanBar: {
-    minHeight: 54,
+    minHeight: 64,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: space.md + 2,
+    gap: space.md,
+    paddingHorizontal: space.md,
     backgroundColor: palette.text,
-    borderRadius: radius.sm,
+    borderRadius: radius.lg,
   },
   scanPressed: { opacity: 0.85 },
+  scanIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.md,
+    backgroundColor: palette.redline,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  scanCopy: { flex: 1 },
   scanTitle: {
     fontFamily: fontFamily.displayBold,
     fontSize: 18,
     color: palette.white,
   },
   scanHint: {
-    fontFamily: fontFamily.mono,
-    fontSize: 13,
-    color: palette.white,
-  },
-  scanBody: {
     fontFamily: fontFamily.sans,
     fontSize: 14,
-    lineHeight: 20,
+    color: "#c5ccd3",
+  },
+  roomsBlock: { marginBottom: space.lg },
+  sectionHeaderTight: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    paddingHorizontal: space.md + 2,
+    marginBottom: space.sm,
+  },
+  roomsRow: { paddingHorizontal: space.md + 2, gap: space.sm + 2 },
+  roomCard: {
+    width: 230,
+    backgroundColor: palette.elevated,
+    borderRadius: radius.lg,
+    overflow: "hidden",
+  },
+  roomPhoto: { height: 140, backgroundColor: palette.surface2 },
+  roomTags: {
+    position: "absolute",
+    left: 10,
+    bottom: 10,
+    right: 10,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  roomTag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  roomTagText: {
+    fontFamily: fontFamily.sansBold,
+    fontSize: 12,
+    color: palette.text,
+    textTransform: "capitalize",
+  },
+  roomMeta: { padding: space.sm + 2 },
+  roomTitle: {
+    fontFamily: fontFamily.displaySemibold,
+    fontSize: 16,
+    color: palette.text,
+  },
+  roomSub: {
+    fontFamily: fontFamily.sans,
+    fontSize: 14,
     color: palette.textSecondary,
+    marginTop: 2,
   },
 
   list: {
